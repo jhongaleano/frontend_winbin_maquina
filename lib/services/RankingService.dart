@@ -4,7 +4,7 @@ import 'package:front_winbin/models/auth_models.dart';
 
 
 class RankingService {
-  static final String? baseUrl = String.fromEnvironment(
+  static const  String baseUrl = String.fromEnvironment(
     'API_URL', 
   );
 

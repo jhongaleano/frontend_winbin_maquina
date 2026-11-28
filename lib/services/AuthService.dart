@@ -5,7 +5,7 @@ import 'package:front_winbin/models/session_models.dart';
 import 'package:front_winbin/utils/api_exceptions.dart';
 
 class AuthService {
-  final String baseUrl = String.fromEnvironment(
+  static const  String baseUrl = String.fromEnvironment(
     'API_URL', 
   );
 

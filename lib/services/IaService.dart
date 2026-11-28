@@ -7,7 +7,7 @@ import 'package:front_winbin/utils/api_exceptions.dart';
 
 class IAservice {
 
-  static final String baseUrl = String.fromEnvironment(
+  static const  String baseUrl = String.fromEnvironment(
     'IA_URL', 
   );
   static Future<AnalisisIAResponse?> analizarImagen({

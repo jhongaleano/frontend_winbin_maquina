@@ -25,7 +25,7 @@ class _CameraScreenState extends State<CameraScreen> {
   }) {
     ScaffoldMessenger.of(
       context,
-    ).hideCurrentSnackBar(); // Limpia la anterior para no solaparlas
+    ).hideCurrentSnackBar();
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(mensaje),
@@ -35,13 +35,36 @@ class _CameraScreenState extends State<CameraScreen> {
     );
   }
 
+  CameraDescription _seleccionarCamaraLogitech(List<CameraDescription> cameras) {
+    for (final cam in cameras) {
+      debugPrint(
+        'Cámara detectada -> name: "${cam.name}", lens: ${cam.lensDirection}',
+      );
+    }
+
+    for (final cam in cameras) {
+      final nombre = cam.name.toLowerCase();
+      if (nombre.contains('logitech') ||
+          nombre.contains('usb') ||
+          nombre.contains('uvc') ||
+          nombre.contains('external') ||
+          cam.lensDirection == CameraLensDirection.external) {
+        return cam;
+      }
+    }
+
+    return cameras.first;
+  }
+
   Future<void> _encenderCamara() async {
     try {
       _cameras = await availableCameras();
 
       if (_cameras != null && _cameras!.isNotEmpty) {
+        final camaraElegida = _seleccionarCamaraLogitech(_cameras!);
+
         final controller = CameraController(
-          _cameras!.first,
+          camaraElegida,
           ResolutionPreset.medium,
           enableAudio: false,
         );
@@ -61,8 +84,10 @@ class _CameraScreenState extends State<CameraScreen> {
       }
     } catch (e) {
       if (mounted) {
-        _mostrarSnackBar("Error al abrir la cámara: $e",
-            backgroundColor: Colors.red);
+        _mostrarSnackBar(
+          "Error al abrir la cámara: $e",
+          backgroundColor: Colors.red,
+        );
       }
     }
   }

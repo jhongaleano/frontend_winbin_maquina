@@ -12,10 +12,6 @@ class IaProvider extends ChangeNotifier {
   AnalisisIAResponse? _resultadoIA;
   AnalisisIAResponse? get resultadoIA => _resultadoIA;
   
-
-
-
-
   Future<bool> procesarReciclajeDeCamara({
     required XFile fotoCapturada,
     required String idSesion,

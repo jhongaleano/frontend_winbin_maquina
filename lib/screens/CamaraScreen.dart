@@ -19,6 +19,8 @@ class _CameraScreenState extends State<CameraScreen> {
   bool _isCameraInitialized = false;
   bool _fotoProcesada = false;
 
+  String _debugCamaras = '';
+
   void _mostrarSnackBar(
     String mensaje, {
     Color backgroundColor = Colors.black87,
@@ -61,6 +63,18 @@ class _CameraScreenState extends State<CameraScreen> {
       _cameras = await availableCameras();
 
       if (_cameras != null && _cameras!.isNotEmpty) {
+        final resumen = _cameras!
+            .asMap()
+            .entries
+            .map((e) => '[${e.key}] name="${e.value.name}" | lens=${e.value.lensDirection.name}')
+            .join('\n');
+
+        if (mounted) {
+          setState(() {
+            _debugCamaras = 'Cámaras (${_cameras!.length}):\n$resumen';
+          });
+        }
+
         final camaraElegida = _seleccionarCamaraLogitech(_cameras!);
 
         final controller = CameraController(
@@ -79,6 +93,7 @@ class _CameraScreenState extends State<CameraScreen> {
           _controller = controller;
           _isCameraInitialized = true;
         });
+
       } else {
         _mostrarSnackBar("No se encontró cámara", backgroundColor: Colors.red);
       }
@@ -338,20 +353,38 @@ class _CameraScreenState extends State<CameraScreen> {
             child: Container(
               width: double.infinity,
               color: Colors.black,
-              child: Center(
-                child:
-                    (_isCameraInitialized &&
-                        _controller != null &&
-                        _controller!.value.isInitialized &&
-                        _controller!.value.previewSize != null)
-                    ? AspectRatio(
-                        aspectRatio: _controller!.value.aspectRatio,
-                        child: CameraPreview(_controller!),
-                      )
-                    : const Text(
-                        'Cámara apagada. Presione iniciar.',
-                        style: TextStyle(color: Colors.white, fontSize: 16),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  if (_debugCamaras.isNotEmpty)
+                    Padding(
+                      padding: const EdgeInsets.all(8.0),
+                      child: Text(
+                        _debugCamaras,
+                        style: const TextStyle(
+                          color: Colors.yellowAccent,
+                          fontSize: 12,
+                        ),
+                        textAlign: TextAlign.center,
                       ),
+                    ),
+                  Expanded(
+                    child: Center(
+                      child: (_isCameraInitialized &&
+                              _controller != null &&
+                              _controller!.value.isInitialized &&
+                              _controller!.value.previewSize != null)
+                          ? AspectRatio(
+                              aspectRatio: _controller!.value.aspectRatio,
+                              child: CameraPreview(_controller!),
+                            )
+                          : const Text(
+                              'Cámara apagada. Presione iniciar.',
+                              style: TextStyle(color: Colors.white, fontSize: 16),
+                            ),
+                    ),
+                  ),
+                ],
               ),
             ),
           ),
